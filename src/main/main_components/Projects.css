@@ -1,5 +1,5 @@
 /* src/main/main_components/Projects.css */
-@import url('https://api.fontshare.com/v2/css?f[]=array@400&display=swap');
+/* Fonts loaded globally in index.css */
 
 .projects-container {
   display: flex;
@@ -8,6 +8,8 @@
   background-color: #000;
   overflow: hidden;
   position: relative;
+  contain: layout style paint;
+  transform: translateZ(0);
 }
 
 /* --- LEFT SIDE --- */
@@ -27,7 +29,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  z-index: 1; 
+  z-index: 1;
 }
 
 .spline-blocker {
@@ -44,14 +46,17 @@
 /* --- HORIZONTAL MARQUEE (Restored) --- */
 .marquee-wrapper {
   position: absolute;
-  top: 15%; /* Positioned over the robot's head area */
+  top: 15%;
+  /* Positioned over the robot's head area */
   left: 0;
   width: 100%;
-  z-index: 10; /* On top of robot */
+  z-index: 10;
+  /* On top of robot */
   display: flex;
   overflow: hidden;
   pointer-events: none;
-  mix-blend-mode: difference; /* The "Eiger" transparency effect */
+  mix-blend-mode: difference;
+  /* The "Eiger" transparency effect */
 }
 
 .marquee-track {
@@ -63,7 +68,8 @@
 
 .marquee-item {
   font-family: 'Array', sans-serif;
-  font-size: 4rem; /* Big pixel text */
+  font-size: 4rem;
+  /* Big pixel text */
   color: #FFF;
   text-transform: uppercase;
   margin-right: 2rem;
@@ -72,8 +78,13 @@
 
 /* Animation: Moves Right -> Left */
 @keyframes scrollText {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-100%); }
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-100%);
+  }
 }
 
 /* --- RIGHT SIDE --- */
@@ -116,11 +127,12 @@
   background: #050505;
   cursor: pointer;
   overflow: hidden;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
   /* Initial State */
   opacity: 0;
-  transform: translateX(-100px); /* Start further left */
+  transform: translateX(-100px);
+  /* Start further left */
   /* Slide In Animation */
   animation: slideInLeft 0.8s ease-out forwards;
 }
@@ -130,6 +142,7 @@
     opacity: 0;
     transform: translateX(-100px);
   }
+
   100% {
     opacity: 1;
     transform: translateX(0);
@@ -146,7 +159,7 @@
   height: 100%;
   object-fit: cover;
   opacity: 0.5;
-  transition: opacity 0.3s;
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), filter 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   filter: grayscale(100%);
 }
 
@@ -211,7 +224,7 @@
   cursor: pointer;
   font-size: 0.9rem;
   z-index: 10;
-  transition: all 0.2s;
+  transition: background 0.2s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .modal-close:hover {
@@ -220,7 +233,9 @@
 }
 
 @keyframes fadeIn {
-  to { opacity: 1; }
+  to {
+    opacity: 1;
+  }
 }
 
 /* src/main/main_components/Projects.css */
@@ -231,15 +246,19 @@
 @media (max-width: 900px) {
   .projects-container {
     flex-direction: column;
-    height: auto;       /* Allow container to grow with content */
-    min-height: 100dvh; /* Minimum full screen height */
-    overflow-y: auto;   /* Enable scrolling inside if needed */
+    height: auto;
+    /* Allow container to grow with content */
+    min-height: 100dvh;
+    /* Minimum full screen height */
+    overflow-y: auto;
+    /* Enable scrolling inside if needed */
   }
 
   /* 1. VISUALS (Top Section) */
   .projects-left {
     width: 100%;
-    height: 40vh; /* Takes top 40% of screen */
+    height: 40vh;
+    /* Takes top 40% of screen */
     min-height: 300px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   }
@@ -250,7 +269,8 @@
   }
 
   .marquee-item {
-    font-size: 2.5rem; /* Smaller pixel text */
+    font-size: 2.5rem;
+    /* Smaller pixel text */
     margin-right: 1rem;
   }
 
@@ -259,7 +279,8 @@
     width: 100%;
     height: auto;
     padding: 3rem 1.5rem;
-    display: block; /* Remove flex centering to let grid flow */
+    display: block;
+    /* Remove flex centering to let grid flow */
   }
 
   .section-header-red {
@@ -280,11 +301,12 @@
   .grid-card {
     width: 100%;
     /* Force 16:9 aspect ratio for video cards */
-    aspect-ratio: 16 / 9; 
+    aspect-ratio: 16 / 9;
     height: auto;
     /* Reset initial transforms so they are visible immediately or use simpler animation */
     transform: none;
     opacity: 1;
-    animation: none; /* Optional: disable entrance animation on mobile for performance */
+    animation: none;
+    /* Optional: disable entrance animation on mobile for performance */
   }
 }

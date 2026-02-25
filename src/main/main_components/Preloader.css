@@ -5,28 +5,29 @@
   top: 0;
   left: 0;
   width: 100%;
-  /* Fallback for older browsers */
   height: 100vh;
-  /* Fix for mobile browsers (ignores address bar resize jumps) */
-  height: 100dvh; 
+  height: 100dvh;
   background-color: #000;
   z-index: 99999;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  transition: transform 0.8s ease-in-out, opacity 0.8s ease-in-out;
+  transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1), opacity 1s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform, opacity;
+  transform: translateZ(0);
 }
 
 .preloader-container.loaded {
-  transform: translateY(-100%);
+  transform: translateY(-100%) translateZ(0);
   opacity: 0;
   pointer-events: none;
 }
 
 /* --- ICON WRAPPER --- */
 .loader-icon-wrapper {
-  margin-bottom: 1.5rem; /* Reduced slightly for better mobile stacking */
+  margin-bottom: 1.5rem;
+  /* Reduced slightly for better mobile stacking */
   color: #EE344A;
   animation: pulse 2s infinite ease-in-out;
   display: flex;
@@ -35,7 +36,8 @@
 }
 
 .hourglass-svg {
-  width: 60px;  /* Default Size */
+  width: 60px;
+  /* Default Size */
   height: 60px;
   fill: none;
   stroke: #EE344A;
@@ -43,7 +45,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   /* Ensure the SVG scales nicely */
-  max-width: 100%; 
+  max-width: 100%;
   display: block;
 }
 
@@ -63,25 +65,42 @@
 
 /* --- ANIMATIONS --- */
 @keyframes rotateGlass {
-  0% { transform: rotate(0deg); }
-  50% { transform: rotate(180deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+
+  50% {
+    transform: rotate(180deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.7;
+  }
 }
 
 /* --- MOBILE RESPONSIVENESS --- */
 @media (max-width: 480px) {
   .hourglass-svg {
-    width: 45px;  /* Smaller icon on phones */
+    width: 45px;
+    /* Smaller icon on phones */
     height: 45px;
   }
 
   .loader-text {
-    font-size: 1.2rem; /* Smaller text on phones */
+    font-size: 1.2rem;
+    /* Smaller text on phones */
   }
 
   .loader-icon-wrapper {

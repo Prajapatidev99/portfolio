@@ -1,7 +1,5 @@
 /* src/main/main_components/Hero.css */
-@import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;600&display=swap');
-
-@import url('https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&display=swap');
+/* Fonts loaded globally in index.css */
 :root {
   --primary: #EE344A;
   --bg: #000000;
@@ -24,7 +22,10 @@
   background-color: var(--bg);
   overflow: hidden;
   color: var(--text);
-  font-family: 'Space Mono', monospace; /* Default to the tech look */
+  font-family: 'Space Mono', monospace;
+  /* GPU acceleration */
+  contain: layout style paint;
+  transform: translateZ(0);
 }
 
 .hero-background {
@@ -48,14 +49,18 @@
   padding: 3rem 4rem;
   pointer-events: none;
 }
-.hero-header, 
-.hero-grid, 
+
+.hero-header,
+.hero-grid,
 .hero-bottom {
-  pointer-events: auto; /* Makes buttons and text clickable again */
+  pointer-events: auto;
+  /* Makes buttons and text clickable again */
 }
+
 .hero-headline {
   pointer-events: auto;
 }
+
 /* --- Header Section --- */
 .hero-header {
   display: flex;
@@ -66,7 +71,7 @@
 .logo-box {
   width: 40px;
   height: 40px;
-  border: 1px solid rgba(255,255,255,0.8);
+  border: 1px solid rgba(255, 255, 255, 0.8);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -100,7 +105,7 @@
   letter-spacing: 0.1em;
   color: var(--text-dim);
   cursor: pointer;
-  transition: color 0.3s ease;
+  transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .hero-nav li:hover {
@@ -113,7 +118,8 @@
   grid-template-columns: repeat(12, 1fr);
   gap: 1rem;
   align-items: center;
-  margin: auto 0; /* Vertically center in available space */
+  margin: auto 0;
+  /* Vertically center in available space */
 }
 
 .grid-label {
@@ -135,11 +141,11 @@
 .play-icon-box {
   width: 64px;
   height: 64px;
-  border: 1px solid rgba(255,255,255,0.2);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: border-color 0.3s ease;
+  transition: border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .grid-play:hover .play-icon-box {
@@ -158,7 +164,7 @@
 .play-text {
   font-size: 0.7rem;
   letter-spacing: 0.1em;
-  color: rgba(255,255,255,0.7);
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .grid-play:hover .play-text {
@@ -167,7 +173,8 @@
 
 /* Description Text */
 .grid-desc {
-  grid-column: 9 / span 4; /* Start at col 9, span 4 */
+  grid-column: 9 / span 4;
+  /* Start at col 9, span 4 */
 }
 
 .grid-desc h3 {
@@ -221,11 +228,11 @@
   .hero-content {
     padding: 1.5rem;
   }
-  
+
   .hero-headline {
     font-size: 2.5rem;
   }
-  
+
   .hero-grid {
     display: flex;
     flex-direction: column;
@@ -233,11 +240,13 @@
     gap: 2rem;
     margin: 2rem 0;
   }
-  
+
   .hero-nav {
-    display: none; /* Hide nav on small screens for simplicity */
+    display: none;
+    /* Hide nav on small screens for simplicity */
   }
 }
+
 /* src/main/main_components/Hero.css */
 
 /* --- 1. NAVIGATION ANIMATION (Top to Bottom) --- */
@@ -246,6 +255,7 @@
     opacity: 0;
     transform: translateY(-20px);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0);
@@ -254,24 +264,29 @@
 
 /* We will apply this to the LIs in the JSX */
 .anim-nav {
-  opacity: 0; /* Hidden by default */
-  animation: slideDownFade 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  opacity: 0;
+  /* Hidden by default */
+  animation: slideDownFade 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 /* --- 2. TEXT REVEAL (The White Block Effect) --- */
 /* The parent container for the text */
 .reveal-container {
   position: relative;
-  display: block; /* Ensures it takes up space */
-  overflow: hidden; /* Clips the block when it moves out */
-  width: fit-content; /* Only wrap the text width */
+  display: block;
+  /* Ensures it takes up space */
+  overflow: hidden;
+  /* Clips the block when it moves out */
+  width: fit-content;
+  /* Only wrap the text width */
 }
 
 /* The actual text (initially hidden) */
 .reveal-content {
   opacity: 0;
   animation: textAppear 0.1s linear forwards;
-  animation-delay: 0.5s; /* Wait for the block to cover it */
+  animation-delay: 0.5s;
+  /* Wait for the block to cover it */
 }
 
 /* The White Block (The Curtain) */
@@ -281,7 +296,8 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: #FFFFFF; /* The "Big White Row" */
+  background-color: #FFFFFF;
+  /* The "Big White Row" */
   transform: scaleX(0);
   transform-origin: left;
   z-index: 20;
@@ -295,17 +311,23 @@
     transform: scaleX(0);
     transform-origin: left;
   }
+
   45% {
     transform: scaleX(1);
-    transform-origin: left; /* Grows from left */
+    transform-origin: left;
+    /* Grows from left */
   }
+
   55% {
     transform: scaleX(1);
-    transform-origin: right; /* Switches anchor to right */
+    transform-origin: right;
+    /* Switches anchor to right */
   }
+
   100% {
     transform: scaleX(0);
-    transform-origin: right; /* Shrinks to right */
+    transform-origin: right;
+    /* Shrinks to right */
   }
 }
 
@@ -314,6 +336,7 @@
     opacity: 1;
   }
 }
+
 /* src/main/main_components/Hero.css */
 
 /* ... (Keep your existing animations like slideDownFade, reveal-block, etc.) ... */
@@ -324,50 +347,63 @@
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 0px; /* Start with no gap */
-  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  gap: 0px;
+  /* Start with no gap */
+  transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1), gap 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* The Square Pixel (Hidden by default) */
 .nav-link::before {
   content: "";
   display: block;
-  width: 6px; 
+  width: 6px;
   height: 6px;
-  background-color: var(--primary); /* Uses your red accent, or use #FFF for white */
+  background-color: var(--primary);
+  /* Uses your red accent, or use #FFF for white */
   opacity: 0;
-  transform: translateX(-10px); /* Start slightly left */
-  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-  margin-right: 0px; 
+  transform: translateX(-10px);
+  /* Start slightly left */
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  margin-right: 0px;
 }
 
 /* Hover State */
 .nav-link:hover {
-  color: #FFFFFF; /* Ensure text stays white */
-  gap: 12px; /* Push text to the right */
+  color: #FFFFFF;
+  /* Ensure text stays white */
+  gap: 12px;
+  /* Push text to the right */
 }
 
 .nav-link:hover::before {
   opacity: 1;
-  transform: translateX(0); /* Slide into place */
+  transform: translateX(0);
+  /* Slide into place */
 }
+
 .hero-headline {
   /* UPDATE 1: Set the new font for the main container */
-  font-family: 'Clash Display', sans-serif; 
-  font-weight: 450; /* Makes it nice and bold */
+  font-family: 'Clash Display', sans-serif;
+  font-weight: 450;
+  /* Makes it nice and bold */
   font-size: 5rem;
   line-height: 0.9;
   text-transform: uppercase;
   margin-bottom: 2rem;
-  letter-spacing: 0.02em; /* Clash Display looks great with slight spacing */
+  letter-spacing: 0.02em;
+  /* Clash Display looks great with slight spacing */
 }
+
 /* UPDATE 2: Force the "Creativity" text to keep the Tech/Pixel look */
 .outline-text {
-  font-family: 'Space Mono', monospace; /* Keeps the robotic contrast */
+  font-family: 'Space Mono', monospace;
+  /* Keeps the robotic contrast */
   color: transparent;
   -webkit-text-stroke: 1px #fff;
-  font-weight: 700; /* Ensure the outline is thick enough */
+  font-weight: 700;
+  /* Ensure the outline is thick enough */
 }
+
 /* --- MOBILE RESPONSIVENESS & MENU --- */
 
 /* 1. Mobile Menu Button (Hidden on Desktop) */
@@ -381,7 +417,8 @@
   font-size: 0.8rem;
   text-transform: uppercase;
   cursor: pointer;
-  z-index: 100; /* Above everything */
+  z-index: 100;
+  /* Above everything */
 }
 
 /* 2. Mobile Menu Overlay */
@@ -408,17 +445,23 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 /* --- MOBILE LAYOUT ADJUSTMENTS --- */
 @media (max-width: 768px) {
-  
+
   /* Fix Height for Mobile Browsers (Address bar fix) */
   .hero-container {
-    height: 100dvh; 
-    min-height: 600px; /* Prevent squishing on landscape */
+    height: 100dvh;
+    min-height: 600px;
+    /* Prevent squishing on landscape */
   }
 
   .hero-content {
@@ -432,8 +475,13 @@
   }
 
   /* Hide Desktop Nav, Show Mobile Button */
-  .desktop-nav { display: none; }
-  .mobile-menu-btn { display: block; }
+  .desktop-nav {
+    display: none;
+  }
+
+  .mobile-menu-btn {
+    display: block;
+  }
 
   /* Stack the Grid Section */
   .hero-grid {
@@ -441,7 +489,8 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 1.5rem;
-    margin: 1rem 0; /* Reduce vertical space */
+    margin: 1rem 0;
+    /* Reduce vertical space */
   }
 
   .grid-desc {
@@ -450,13 +499,15 @@
 
   /* Shrink the Big Headline */
   .hero-headline {
-    font-size: 2.8rem; /* Much smaller than 5rem to fit screen */
+    font-size: 2.8rem;
+    /* Much smaller than 5rem to fit screen */
     line-height: 1;
     margin-bottom: 1.5rem;
   }
 
   .reveal-container {
-    display: inline-block; /* Helps text wrap naturally if needed */
+    display: inline-block;
+    /* Helps text wrap naturally if needed */
   }
 
   /* Adjust Bottom Footer */

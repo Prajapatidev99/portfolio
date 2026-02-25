@@ -21,10 +21,10 @@ const Hero = () => {
         {/* --- HEADER --- */}
         <header className="hero-header">
           <div className="logo-section">
-            <div className="logo-box">S</div>
+            <div className="logo-box">D</div>
             <div className="logo-text">
-              <h1>SHRISH</h1>
-              <p className="logo-sub" style={{ color: '#EE344A' }}>Design by Shrish <br/> Est. 2026</p>
+              <h1>DEV</h1>
+              <p className="logo-sub" style={{ color: '#EE344A' }}>Web Dev & System Analyst <br/> Est. 2026</p>
             </div>
           </div>
 
@@ -57,10 +57,10 @@ const Hero = () => {
 
         {/* --- MIDDLE GRID --- */}
         <div className="hero-grid">
-          <div className="grid-label">Design &<br />Engineering</div>
+          <div className="grid-label">Build &<br />Automate</div>
           <div className="grid-desc">
             <h3>What I Do</h3>
-            <p>I create high-impact digital experiences for brands, websites, and digital products.</p>
+            <p>Building high-performance digital solutions. Exploring Python, automation & security systems from Ahmedabad.</p>
           </div>
         </div>
 
@@ -70,7 +70,7 @@ const Hero = () => {
             {/* Line 1 */}
             <div className="block">
                 <div className="reveal-container">
-                    <span className="reveal-content">I blend code</span>
+                    <span className="reveal-content">I build web</span>
                     <div className="reveal-block" style={{ animationDelay: "0.1s" }}></div>
                 </div>
             </div>
@@ -78,7 +78,7 @@ const Hero = () => {
             {/* Line 2 (Hollow Text) */}
             <div className="block">
                 <div className="reveal-container">
-                    <span className="reveal-content outline-text">creativity</span>
+                    <span className="reveal-content outline-text">solutions</span>
                     <div className="reveal-block" style={{ animationDelay: "0.3s" }}></div>
                 </div>
             </div>
@@ -86,7 +86,7 @@ const Hero = () => {
             {/* Line 3 */}
             <div className="block">
                 <div className="reveal-container">
-                    <span className="reveal-content">and modern web</span>
+                    <span className="reveal-content">and automate</span>
                     <div className="reveal-block" style={{ animationDelay: "0.5s" }}></div>
                 </div>
             </div>
@@ -94,7 +94,7 @@ const Hero = () => {
             {/* Line 4 */}
             <div className="block">
                 <div className="reveal-container">
-                    <span className="reveal-content">Experiences</span>
+                    <span className="reveal-content">Systems</span>
                     <div className="reveal-block" style={{ animationDelay: "0.7s" }}></div>
                 </div>
             </div>
@@ -106,8 +106,8 @@ const Hero = () => {
           </div>
 
           <div className="hero-footer">
-            <p>Open to freelance, contract or full-time... <span className="highlight">Schedule a call</span></p>
-            <p>6 full cases • 76 archive fragments</p>
+            <p>Open to freelance, contract or full-time... <span className="highlight">Let's Talk</span></p>
+            <p>4+ projects • 2+ years experience</p>
           </div>
         </div>
 

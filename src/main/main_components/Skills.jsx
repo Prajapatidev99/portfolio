@@ -6,16 +6,16 @@ import { useGSAP } from '@gsap/react';
 import './Skills.css';
 
 import LogoLoop from './LogoLoop';
-import { 
-  SiReact, 
-  SiNextdotjs, 
-  SiTypescript, 
-  SiTailwindcss, 
-  SiNodedotjs, 
-  SiMongodb, 
-  SiThreedotjs, 
-  SiFigma, 
-  SiPython 
+import {
+  SiReact,
+  SiNextdotjs,
+  SiJavascript,
+  SiTailwindcss,
+  SiNodedotjs,
+  SiMysql,
+  SiWordpress,
+  SiPython,
+  SiSelenium
 } from 'react-icons/si';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -23,13 +23,13 @@ gsap.registerPlugin(ScrollTrigger);
 const techLogos = [
   { node: <SiReact />, title: "React" },
   { node: <SiNextdotjs />, title: "Next.js" },
-  { node: <SiTypescript />, title: "TypeScript" },
+  { node: <SiJavascript />, title: "JavaScript" },
   { node: <SiTailwindcss />, title: "Tailwind" },
   { node: <SiNodedotjs />, title: "Node.js" },
-  { node: <SiMongodb />, title: "MongoDB" },
-  { node: <SiThreedotjs />, title: "Three.js" },
-  { node: <SiFigma />, title: "Figma" },
+  { node: <SiMysql />, title: "MySQL" },
+  { node: <SiWordpress />, title: "WordPress" },
   { node: <SiPython />, title: "Python" },
+  { node: <SiSelenium />, title: "Selenium" },
 ];
 
 const Skills = () => {
@@ -39,32 +39,51 @@ const Skills = () => {
   const slide2Ref = useRef(null);
   const slide3Ref = useRef(null);
 
-  const frameCount = 240; 
+  const frameCount = 240;
   const images = useRef([]);
   const frames = { current: 0 };
 
   const currentFrame = (index) => {
     const number = (index + 1).toString().padStart(3, '0');
-    return `/frames-2/ezgif-frame-${number}.jpg`; 
+    return `/frames-2/ezgif-frame-${number}.jpg`;
   };
 
+  // Progressive batch preloading
   useEffect(() => {
-    const preloadImages = () => {
-      for (let i = 0; i < frameCount; i++) {
+    const BATCH_SIZE = 20;
+    let currentBatch = 0;
+
+    const loadBatch = () => {
+      const start = currentBatch * BATCH_SIZE;
+      const end = Math.min(start + BATCH_SIZE, frameCount);
+
+      for (let i = start; i < end; i++) {
         const img = new Image();
         img.src = currentFrame(i);
         images.current[i] = img;
         if (i === 0) img.onload = () => render(img);
       }
+
+      currentBatch++;
+      if (currentBatch * BATCH_SIZE < frameCount) {
+        if ('requestIdleCallback' in window) {
+          requestIdleCallback(loadBatch);
+        } else {
+          setTimeout(loadBatch, 16);
+        }
+      }
     };
-    preloadImages();
+
+    loadBatch();
   }, [frameCount]);
 
   const render = (img = images.current[frames.current]) => {
     const canvas = canvasRef.current;
     if (!canvas || !img || !img.complete) return;
-    
-    const context = canvas.getContext("2d");
+
+    const context = canvas.getContext("2d", { alpha: false });
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = 'high';
     context.clearRect(0, 0, canvas.width, canvas.height);
 
     const hRatio = canvas.width / img.width;
@@ -88,7 +107,7 @@ const Skills = () => {
         scrollTrigger: {
           trigger: containerRef.current,
           start: "top top",
-          end: scrollEnd, 
+          end: scrollEnd,
           pin: true,
           scrub: 1,
         }
@@ -99,7 +118,7 @@ const Skills = () => {
         current: frameCount - 1,
         snap: "current",
         ease: "none",
-        duration: 10, 
+        duration: 10,
         onUpdate: () => render()
       }, 0);
 
@@ -108,16 +127,16 @@ const Skills = () => {
         .to(slide1Ref.current, { opacity: 0, y: -20, duration: 1 }, 2.5);
 
       // 3. Slide 2 (Web Dev)
-      tl.fromTo(slide2Ref.current, 
-          { opacity: 0, y: 20 }, 
-          { opacity: 1, y: 0, duration: 1 }, 3) 
-        .to(slide2Ref.current, { opacity: 0, y: -20, duration: 1 }, 6); 
+      tl.fromTo(slide2Ref.current,
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 1 }, 3)
+        .to(slide2Ref.current, { opacity: 0, y: -20, duration: 1 }, 6);
 
       // 4. Slide 3 (Data Science)
-      tl.fromTo(slide3Ref.current, 
-          { opacity: 0, y: 20 }, 
-          { opacity: 1, y: 0, duration: 1 }, 6.5); 
-      
+      tl.fromTo(slide3Ref.current,
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 1 }, 6.5);
+
       return tl;
     };
 
@@ -133,18 +152,25 @@ const Skills = () => {
 
   }, { scope: containerRef });
 
-  // Handle Resize for Canvas
+  // Handle Resize for Canvas (debounced)
   useEffect(() => {
+    let resizeTimer;
     const handleResize = () => {
-      if (canvasRef.current && canvasRef.current.parentElement) {
-        canvasRef.current.width = canvasRef.current.parentElement.clientWidth;
-        canvasRef.current.height = canvasRef.current.parentElement.clientHeight;
-        render();
-      }
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (canvasRef.current && canvasRef.current.parentElement) {
+          canvasRef.current.width = canvasRef.current.parentElement.clientWidth;
+          canvasRef.current.height = canvasRef.current.parentElement.clientHeight;
+          render();
+        }
+      }, 150);
     };
     window.addEventListener("resize", handleResize);
-    handleResize(); 
-    return () => window.removeEventListener("resize", handleResize);
+    handleResize();
+    return () => {
+      clearTimeout(resizeTimer);
+      window.removeEventListener("resize", handleResize);
+    };
   }, []);
 
   return (
@@ -157,31 +183,31 @@ const Skills = () => {
       {/* Content Column (Bottom on mobile) */}
       <div className="skills-right">
         <div className="skills-content-wrapper">
-          
+
           {/* SLIDE 1: INTRO */}
           <div ref={slide1Ref} className="skills-slide">
-            <span className="skills-label">// 02. ARSENAL</span>
+            <span className="skills-label">02. ARSENAL</span>
             <h2 className="skills-heading">
               MY COMPLETE <br />
               <span style={{ color: '#EE344A' }}>TECH STACK</span>
             </h2>
-            
-            <div style={{ 
-              marginTop: '1rem', 
-              height: '80px', 
-              width: '100%', 
+
+            <div style={{
+              marginTop: '1rem',
+              height: '80px',
+              width: '100%',
               position: 'relative',
-              overflow: 'hidden' 
+              overflow: 'hidden'
             }}>
               <LogoLoop
                 logos={techLogos}
-                speed={80} 
+                speed={80}
                 direction="right"
-                logoHeight={45} 
-                gap={50} 
-                hoverSpeed={0} 
+                logoHeight={45}
+                gap={50}
+                hoverSpeed={0}
                 fadeOut={true}
-                fadeOutColor="#000000" 
+                fadeOutColor="#000000"
                 scaleOnHover={true}
               />
             </div>
@@ -189,10 +215,10 @@ const Skills = () => {
 
           {/* SLIDE 2 */}
           <div ref={slide2Ref} className="skills-slide">
-            <span className="skills-label">// WEB DEVELOPMENT</span>
-            <h2 className="skills-heading">FULL STACK ENGINEER</h2>
+            <span className="skills-label">WEB DEVELOPMENT</span>
+            <h2 className="skills-heading">FULL STACK DEVELOPER</h2>
             <div className="tech-grid">
-              {['HTML', 'CSS', 'JavaScript', 'React.js', 'Node.js', 'Express.js', 'Next.js', 'TypeScript', 'Tailwind', 'Redux', 'MongoDB', 'Three.js', 'GSAP', 'Figma', 'Framer', 'Spline'].map(tech => (
+              {['HTML', 'CSS', 'JavaScript', 'React.js', 'Next.js', 'Node.js', 'Tailwind', 'WordPress', 'Vercel', 'GitHub'].map(tech => (
                 <span key={tech} className="tech-pill">{tech}</span>
               ))}
             </div>
@@ -200,10 +226,10 @@ const Skills = () => {
 
           {/* SLIDE 3 */}
           <div ref={slide3Ref} className="skills-slide">
-            <span className="skills-label">// DATA SCIENCE</span>
-            <h2 className="skills-heading">DATA SCIENTIST</h2>
+            <span className="skills-label">BACKEND & DATABASE</span>
+            <h2 className="skills-heading">SYSTEM ANALYST</h2>
             <div className="tech-grid">
-              {['Python', 'NumPy', 'Pandas', 'Seaborn', 'Matplotlib', 'EDA', 'Scikit-learn', 'TensorFlow', 'PyTorch', 'Keras', 'Machine Learning', 'Deep Learning'].map(tech => (
+              {['Python', 'PL/SQL', 'MySQL', 'Oracle SQL', 'Selenium', 'Automation', 'Data Analytics', 'Excel', 'PowerPoint'].map(tech => (
                 <span key={tech} className="tech-pill">{tech}</span>
               ))}
             </div>

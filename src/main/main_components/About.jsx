@@ -6,7 +6,7 @@ import { useGSAP } from '@gsap/react';
 import PixelTransition from './PixelTransition';
 import './About.css';
 import ContactButton from './ContactButton';
-import profileImg from './shrish-pic-1.jpeg'; 
+import profileImg from '/hero-photo.png';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,12 +16,12 @@ const About = () => {
   const contentRef = useRef(null);
   const introRef = useRef(null);
   const bridgeRef = useRef(null);
-  
+
   const leftColRef = useRef(null);
   const rightColRef = useRef(null);
-  const pixelRef = useRef(null); 
+  const pixelRef = useRef(null);
 
-  const frameCount = 240; 
+  const frameCount = 240;
   const images = useRef([]);
   const frames = { current: 0 };
 
@@ -30,32 +30,51 @@ const About = () => {
     return `/frames/ezgif-frame-${number}.jpg`;
   };
 
-  // 1. PRELOAD IMAGES
+  // 1. PROGRESSIVE PRELOAD IMAGES (batched for performance)
   useEffect(() => {
-    const preloadImages = () => {
-      for (let i = 0; i < frameCount; i++) {
+    const BATCH_SIZE = 20;
+    let currentBatch = 0;
+
+    const loadBatch = () => {
+      const start = currentBatch * BATCH_SIZE;
+      const end = Math.min(start + BATCH_SIZE, frameCount);
+
+      for (let i = start; i < end; i++) {
         const img = new Image();
         img.src = currentFrame(i);
         images.current[i] = img;
         if (i === 0) img.onload = () => render(img);
       }
+
+      currentBatch++;
+      if (currentBatch * BATCH_SIZE < frameCount) {
+        // Use requestIdleCallback for non-blocking loading
+        if ('requestIdleCallback' in window) {
+          requestIdleCallback(loadBatch);
+        } else {
+          setTimeout(loadBatch, 16);
+        }
+      }
     };
-    preloadImages();
+
+    loadBatch();
   }, [frameCount]);
 
   // 2. RENDER FUNCTION
   const render = (img = images.current[frames.current]) => {
     const canvas = canvasRef.current;
     if (!canvas || !img || !img.complete) return;
-    
-    const context = canvas.getContext("2d");
+
+    const context = canvas.getContext("2d", { alpha: false });
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = 'high';
     context.clearRect(0, 0, canvas.width, canvas.height);
 
     // Cover logic (similar to CSS object-fit: cover)
     const hRatio = canvas.width / img.width;
     const vRatio = canvas.height / img.height;
     const ratio = Math.max(hRatio, vRatio);
-    
+
     const centerShift_x = (canvas.width - img.width * ratio) / 2;
     const centerShift_y = (canvas.height - img.height * ratio) / 2;
 
@@ -69,7 +88,7 @@ const About = () => {
   // 3. MAIN ANIMATION WITH RESPONSIVE LOGIC
   useGSAP(() => {
     const mm = gsap.matchMedia();
-    
+
     // Define the animation steps regardless of screen size
     const createTimeline = (scrollEnd) => {
       const tl = gsap.timeline({
@@ -78,7 +97,7 @@ const About = () => {
           start: "top top",
           end: scrollEnd, // Dynamic End Value
           pin: true,
-          scrub: 1, 
+          scrub: 1,
         }
       });
 
@@ -94,7 +113,7 @@ const About = () => {
           duration: 6,
           onUpdate: () => render()
         }, "-=0.5")
-        
+
         // --- PHASE 2: REVEAL CONTENT ---
         .to(contentRef.current, {
           opacity: 1,
@@ -102,14 +121,14 @@ const About = () => {
           duration: 0.5,
           ease: "power2.out",
           onStart: () => {
-              gsap.fromTo(leftColRef.current, 
-                { y: 50, opacity: 0 },
-                { y: 0, opacity: 1, duration: 1, ease: "power3.out" }
-              );
-              gsap.fromTo(rightColRef.current, 
-                { x: 50, opacity: 0 },
-                { x: 0, opacity: 1, duration: 1, ease: "power3.out", delay: 0.2 }
-              );
+            gsap.fromTo(leftColRef.current,
+              { y: 50, opacity: 0 },
+              { y: 0, opacity: 1, duration: 1, ease: "power3.out" }
+            );
+            gsap.fromTo(rightColRef.current,
+              { x: 50, opacity: 0 },
+              { x: 0, opacity: 1, duration: 1, ease: "power3.out", delay: 0.2 }
+            );
           }
         }, ">-1");
 
@@ -130,25 +149,32 @@ const About = () => {
     // --- PHASE 3: PIXEL EFFECT ON SCROLL ---
     ScrollTrigger.create({
       trigger: contentRef.current,
-      start: "top center", 
+      start: "top center",
       onEnter: () => pixelRef.current?.triggerAnimation(true),
       onLeaveBack: () => pixelRef.current?.triggerAnimation(false)
     });
 
   }, { scope: containerRef });
 
-  // 4. RESIZE HANDLER
+  // 4. RESIZE HANDLER (debounced)
   useEffect(() => {
+    let resizeTimer;
     const handleResize = () => {
-      if (canvasRef.current) {
-        canvasRef.current.width = window.innerWidth;
-        canvasRef.current.height = window.innerHeight;
-        render();
-      }
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (canvasRef.current) {
+          canvasRef.current.width = window.innerWidth;
+          canvasRef.current.height = window.innerHeight;
+          render();
+        }
+      }, 150);
     };
     window.addEventListener("resize", handleResize);
-    handleResize(); 
-    return () => window.removeEventListener("resize", handleResize);
+    handleResize();
+    return () => {
+      clearTimeout(resizeTimer);
+      window.removeEventListener("resize", handleResize);
+    };
   }, []);
 
   return (
@@ -159,53 +185,53 @@ const About = () => {
       <div ref={bridgeRef} className="about-fullscreen-text"><h2 style={{ color: '#EE344A' }}>LETS KNOW MORE...</h2></div>
 
       <div ref={contentRef} className="about-content-wrapper">
-        
+
         {/* LEFT COLUMN: Text */}
         <div className="about-left" ref={leftColRef}>
-          <span className="about-label">// 01. WHO AM I</span>
+          <span className="about-label">01. WHO AM I</span>
           <h2 className="about-headline">
             HELLO  EVERYONE <br />
-            MY NAME IS <span style={{ color: '#EE344A' }}>SHRISH</span>.
+            MY NAME IS <span style={{ color: '#EE344A' }}>DEV</span>.
           </h2>
           <p className="about-text">
-            I don't just write code; I engineer experiences. 
-            Specializing in high-performance React applications, 
-            immersive 3D environments, and pixel-perfect design systems.
+            Based in Ahmedabad, I specialize in crafting digital experiences
+            that bridge functionality and aesthetics. Currently mastering Python
+            and system analysis to build more robust, scalable infrastructures.
           </p>
         </div>
 
         {/* RIGHT COLUMN: Image */}
         <div className="about-right" ref={rightColRef}>
-           <div style={{ width: '100%', height: 'auto', aspectRatio: '4/5' }}>
-             <PixelTransition
-                ref={pixelRef} 
-                gridSize={12} 
-                pixelColor="#EE344A"
-                style={{ width: '100%', height: '100%', borderRadius: '15px' }}
-                firstContent={
-                  <img
-                    src={profileImg}
-                    alt="Shrish"
-                    style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: '15px' }} 
-                  />
-                }
-                secondContent={
-                  <div style={{ display: "grid", placeItems: "center", width: "100%", height: "100%", textAlign: 'center' }}>
-                    <p style={{ 
-                        fontFamily: 'Clash Display', 
-                        fontWeight: 700, 
-                        fontSize: "1.5rem", 
-                        color: "#ffffff",
-                        textTransform: "uppercase",
-                        lineHeight: "1.2"
-                    }}>
-                      Heyy! <br/> lets Connect.
-                    </p>
-                  </div>
-                }
-              />
-           </div>
-           <ContactButton />
+          <div style={{ width: '100%', height: 'auto', aspectRatio: '4/5' }}>
+            <PixelTransition
+              ref={pixelRef}
+              gridSize={12}
+              pixelColor="#EE344A"
+              style={{ width: '100%', height: '100%', borderRadius: '15px' }}
+              firstContent={
+                <img
+                  src={profileImg}
+                  alt="Dev Prajapati"
+                  style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: '15px' }}
+                />
+              }
+              secondContent={
+                <div style={{ display: "grid", placeItems: "center", width: "100%", height: "100%", textAlign: 'center' }}>
+                  <p style={{
+                    fontFamily: 'Clash Display',
+                    fontWeight: 700,
+                    fontSize: "1.5rem",
+                    color: "#ffffff",
+                    textTransform: "uppercase",
+                    lineHeight: "1.2"
+                  }}>
+                    Heyy! <br /> lets Connect.
+                  </p>
+                </div>
+              }
+            />
+          </div>
+          <ContactButton />
         </div>
 
       </div>

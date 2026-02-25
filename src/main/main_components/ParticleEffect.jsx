@@ -13,11 +13,11 @@ export default function ParticleEffect() {
     const W = window.innerWidth;
     const H = window.innerHeight;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'high-performance' });
     renderer.setSize(W, H);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     // Clear color is black, but alpha: true allows it to blend if needed
-    renderer.setClearColor(0x000000, 1); 
+    renderer.setClearColor(0x000000, 1);
     mount.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -27,7 +27,7 @@ export default function ParticleEffect() {
     // -------------------------------------------------------------------
     // 1. ORIGINAL GEOMETRY RESTORED (Outer Sphere)
     // -------------------------------------------------------------------
-    const COUNT = 5000;
+    const COUNT = 2500;
     const positions = new Float32Array(COUNT * 3);
     const sizes = new Float32Array(COUNT);
     const velocities = new Float32Array(COUNT * 3);
@@ -109,7 +109,7 @@ export default function ParticleEffect() {
     // -------------------------------------------------------------------
     // 3. INNER CLUSTER (Original Geometry Restored)
     // -------------------------------------------------------------------
-    const COUNT2 = 1500;
+    const COUNT2 = 600;
     const pos2 = new Float32Array(COUNT2 * 3);
     const sz2 = new Float32Array(COUNT2);
     const vel2 = new Float32Array(COUNT2 * 3);
@@ -167,22 +167,26 @@ export default function ParticleEffect() {
     // 4. MOUSE LOGIC FIX (Using Window instead of Mount)
     // -------------------------------------------------------------------
     const mouse = new THREE.Vector2(0, 0);
-    
+
     const onMove = (e) => {
       // Corrected logic: Use window size for normalized coordinates
       mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
       mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
     };
-    
+
     // Attach to window so it works through the text overlay
     window.addEventListener("mousemove", onMove);
 
+    let resizeTimeout;
     const onResize = () => {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(() => {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }, 150);
     };
     window.addEventListener("resize", onResize);
 
@@ -196,7 +200,7 @@ export default function ParticleEffect() {
     let animId;
 
     // ZOOM UPDATE 1: Start the camera "Inside" the particles (closer than 80)
-    camera.position.z = 20; 
+    camera.position.z = 20;
 
     const animate = () => {
       animId = requestAnimationFrame(animate);
@@ -222,7 +226,7 @@ export default function ParticleEffect() {
       // IMPORTANT: Keep your noise/movement loops here!
       // (Copy your original for-loops for "Outer Sphere" and "Inner Cluster" here)
       // ---------------------------------------------------------
-      
+
       // Update Outer Sphere Positions
       for (let i = 0; i < COUNT; i++) {
         const i3 = i * 3, ph = phases[i];
@@ -268,6 +272,7 @@ export default function ParticleEffect() {
 
     return () => {
       cancelAnimationFrame(animId);
+      clearTimeout(resizeTimeout);
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("resize", onResize);
       if (mount.contains(renderer.domElement)) mount.removeChild(renderer.domElement);
@@ -280,14 +285,14 @@ export default function ParticleEffect() {
   return (
     <div
       ref={mountRef}
-      style={{ 
-          width: "100vw", 
-          height: "100vh", 
-          background: "#000", 
-          overflow: "hidden",
-          position: "absolute",
-          top: 0,
-          left: 0
+      style={{
+        width: "100vw",
+        height: "100vh",
+        background: "#000",
+        overflow: "hidden",
+        position: "absolute",
+        top: 0,
+        left: 0
       }}
     />
   );

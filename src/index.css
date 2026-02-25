@@ -1,11 +1,18 @@
 /* src/index.css */
 @import url('https://fonts.googleapis.com/css2?family=Doto:wght@100..900&family=Inter:wght@300;400;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
+@import url('https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&f[]=array@400&display=swap');
 
-@import url('https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&display=swap');
-html, body {
+/* === GLOBAL PERFORMANCE & SMOOTHNESS === */
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+html,
+body {
   margin: 0;
   padding: 0;
-  overflow-x: hidden; /* CRITICAL FIX: Kills horizontal scrollbar */
+  overflow-x: hidden;
   width: 100%;
 }
 
@@ -13,19 +20,74 @@ body {
   margin: 0;
   padding: 0;
   background-color: #000;
+  /* Enable GPU compositing for smoother rendering */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
+
 :root {
-  --padding-inline: 20px; /* Standard mobile padding */
+  --padding-inline: 20px;
 }
-img, video, canvas {
+
+/* Smooth, GPU-accelerated image/canvas/video rendering */
+img,
+video,
+canvas {
   max-width: 100%;
   height: auto;
 }
+
+/* GPU layer only for animated elements, not images */
+video,
+canvas {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* Smoother scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #000;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(238, 52, 74, 0.3);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(238, 52, 74, 0.6);
+}
+
+/* Global smooth transitions for interactive elements */
+a,
+button {
+  transition: color 0.25s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Reduce motion for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 .container {
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 var(--padding-inline);
 }
+
 @media (min-width: 768px) {
   :root {
     --padding-inline: 40px;
